@@ -74,6 +74,7 @@ let copyAsMarkdownEnabled = true;
 let starChartEnabled = true;
 let showBookmarkCount = true;
 let leaderboardEdgeHideEnabled = true;
+let hidePromotedEnabled = false;
 let bookmarkTimelineInjectEnabled = false;
 let bookmarkTimelineInjectFolderIds = [];
 let bookmarkTimelineInjectEvery = 20;
@@ -272,6 +273,9 @@ window.addEventListener('message', (event) => {
   } else if (leaderboardEnabled && (countChanged || colsChanged)) {
     renderLeaderboard();
   }
+
+  hidePromotedEnabled = event.data.featureHidePromoted === true;
+  applyPromotedHides();
 
   copyAsMarkdownEnabled = event.data.featureCopyAsMarkdown !== false;
   starChartEnabled = event.data.featureStarChart !== false;
@@ -3120,6 +3124,31 @@ function isPromotedArticle(article) {
   return false;
 }
 
+// === Promoted (ad) hiding — opt-in ===
+// Sources: promotedTweetIds (timeline entry, see promotedTweetIdFrom) and
+// isPromotedArticle (DOM net). Marking mirrors rate-filter — per-cell
+// attribute plus one root flag — so flipping the switch costs a single
+// style recalculation instead of walking every marked article in JS.
+const PROMOTED_HIDE_ATTR = 'data-xvm-promoted-hidden';
+const PROMOTED_ROOT_ATTR = 'data-xvm-hide-promoted-on';
+
+function applyPromotedHides() {
+  const html = document.documentElement;
+  if (!hidePromotedEnabled) {
+    if (html.hasAttribute(PROMOTED_ROOT_ATTR)) html.removeAttribute(PROMOTED_ROOT_ATTR);
+    return; // marks stay put so re-enabling is one attribute write
+  }
+  if (!html.hasAttribute(PROMOTED_ROOT_ATTR)) html.setAttribute(PROMOTED_ROOT_ATTR, '1');
+  for (const article of document.querySelectorAll('article[data-testid="tweet"]')) {
+    if (article.hasAttribute(PROMOTED_HIDE_ATTR)) continue;
+    const id = getTweetIdFromArticle(article);
+    if (!(id && promotedTweetIds.has(id)) && !isPromotedArticle(article)) continue;
+    article.setAttribute(PROMOTED_HIDE_ATTR, '1');
+    const cell = article.closest('[data-testid="cellInnerDiv"]') || article;
+    cell.setAttribute(PROMOTED_HIDE_ATTR, '1');
+  }
+}
+
 function isLeaderboardArticleHidden(article) {
   if (!article) return true;
   if (article.getClientRects().length === 0) return true;
@@ -3464,6 +3493,7 @@ setInterval(() => {
   } else if (leaderboardEnabled) {
     renderLeaderboard();
   }
+  applyPromotedHides();
 }, 2000);
 
 // Refresh leaderboard on scroll as virtualized articles come and go
@@ -3518,7 +3548,10 @@ const observer = new MutationObserver((mutations) => {
     }
     if (hasNewArticles && touchedComposer) break;
   }
-  if (hasNewArticles) renderBadges();
+  if (hasNewArticles) {
+    applyPromotedHides();
+    renderBadges();
+  }
   if (touchedComposer) scheduleComposerInject();
 });
 

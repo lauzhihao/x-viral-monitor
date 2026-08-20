@@ -330,6 +330,10 @@
   "contentBookmarkMenuNewFolderPlaceholder": {
     "message": "+ New folder (Enter)"
   },
+  "featureHidePromotedTitle": { "message": "🚫 Hide promoted posts" },
+  "featureHidePromotedDesc": { "message": "Remove ads X injects into the timeline. Promoted posts are already excluded from velocity badges and the leaderboard." },
+  "flashHidePromotedOn": { "message": "Promoted posts hidden" },
+  "flashHidePromotedOff": { "message": "Promoted posts shown" },
   "featureBookmarkCountTitle": {
     "message": "🔖 Show bookmark count"
   },

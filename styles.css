@@ -43,6 +43,14 @@ html[data-xvm-rate-filter-on] [data-testid="cellInnerDiv"][data-xvm-rate-hidden]
   display: none !important;
 }
 
+/* Promoted (ad) hiding uses the same one-root-attribute pattern. content.js
+   sets [data-xvm-promoted-hidden] on cell + article for anything X served as
+   an ad; data-xvm-hide-promoted-on on <html> is the master switch. */
+html[data-xvm-hide-promoted-on] article[data-xvm-promoted-hidden],
+html[data-xvm-hide-promoted-on] [data-testid="cellInnerDiv"][data-xvm-promoted-hidden] {
+  display: none !important;
+}
+
 .xvm-badge--green { color: #0f6b32; background: rgba(22, 163, 74, 0.25); }
 .xvm-badge--orange { color: #c2410c; background: rgba(234, 88, 12, 0.25); }
 .xvm-badge--red { color: #b91c1c; background: rgba(220, 38, 38, 0.25); }

@@ -328,6 +328,10 @@
   "contentBookmarkMenuNewFolderPlaceholder": {
     "message": "+ 新規フォルダー（Enter）"
   },
+  "featureHidePromotedTitle": { "message": "🚫 プロモーション投稿を非表示" },
+  "featureHidePromotedDesc": { "message": "X がタイムラインに挿入する広告を除去します。プロモーション投稿は速度バッジとランキングからは元々除外されています。" },
+  "flashHidePromotedOn": { "message": "プロモーション投稿を非表示にしました" },
+  "flashHidePromotedOff": { "message": "プロモーション投稿を表示しました" },
   "featureBookmarkCountTitle": {
     "message": "🔖 ブックマーク数を表示"
   },

@@ -158,6 +158,7 @@ const COLUMN_LABEL_KEYS = {
 const KNOWN_COLUMN_IDS = DEFAULT_COLUMNS.map((c) => c.id);
 const DEFAULT_FEATURES = {
   featureVelocityLeaderboard: true,
+  featureHidePromoted: false,
   featureCopyAsMarkdown: true,
   featureStarChart: true,
   featureBookmarkFolders: false,
@@ -366,6 +367,7 @@ const resetBtn = document.getElementById('reset');
 const statusEl = document.getElementById('status');
 const leaderboardToggle = document.getElementById('feat-leaderboard');
 const leaderboardEdgeHideToggle = document.getElementById('lb-edge-hide');
+const hidePromotedToggle = document.getElementById('feat-hide-promoted');
 const copyMdToggle = document.getElementById('feat-copy-md');
 const starChartToggle = document.getElementById('feat-starchart');
 const bookmarkFolderToggle = document.getElementById('feat-bookmark-folders');
@@ -657,6 +659,7 @@ chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
   fill(normalize(items));
   leaderboardToggle.checked = !!items.featureVelocityLeaderboard;
   leaderboardEdgeHideToggle.checked = items.leaderboardEdgeHideEnabled !== false;
+  if (hidePromotedToggle) hidePromotedToggle.checked = items.featureHidePromoted === true;
   copyMdToggle.checked = items.featureCopyAsMarkdown !== false;
   starChartToggle.checked = items.featureStarChart !== false;
   if (bookmarkFolderToggle) bookmarkFolderToggle.checked = !!items.featureBookmarkFolders;
@@ -826,6 +829,14 @@ leaderboardToggle.addEventListener('change', () => {
     flash(tr(leaderboardToggle.checked ? 'flashLeaderboardOn' : 'flashLeaderboardOff'));
   });
 });
+
+if (hidePromotedToggle) {
+  hidePromotedToggle.addEventListener('change', () => {
+    chrome.storage.sync.set({ featureHidePromoted: hidePromotedToggle.checked }, () => {
+      flash(tr(hidePromotedToggle.checked ? 'flashHidePromotedOn' : 'flashHidePromotedOff'));
+    });
+  });
+}
 
 leaderboardEdgeHideToggle.addEventListener('change', () => {
   chrome.storage.sync.set({ leaderboardEdgeHideEnabled: leaderboardEdgeHideToggle.checked }, () => {
