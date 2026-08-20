@@ -24,11 +24,19 @@
     scopeList: false,
     scopeProfile: false,
     scopeStatus: false,
+    whitelistHandles: [],
   };
 
   const BOOL_KEYS = ['scopeHome', 'scopeList', 'scopeProfile', 'scopeStatus'];
   const NUM_KEYS  = ['shortRateThreshold', 'shortAbsoluteThreshold',
                      'longRateThreshold',  'longAbsoluteThreshold'];
+  const LIST_KEYS = ['whitelistHandles'];
+
+  function normalizeList(v) {
+    if (Array.isArray(v)) return v.map(String).map((x) => x.trim()).filter(Boolean);
+    if (typeof v === 'string') return v.split(/[\n,\uFF0C\s]+/).map((x) => x.trim()).filter(Boolean);
+    return [];
+  }
 
   function t(key, ...subs) {
     try {
@@ -67,6 +75,7 @@
       const v = Number(raw[k]);
       out[k] = Number.isFinite(v) && v >= 0 ? v : DEFAULTS[k];
     }
+    for (const k of LIST_KEYS) out[k] = normalizeList(raw[k]);
     return out;
   }
 
@@ -132,6 +141,12 @@
         </label>
       </div>
 
+      <details class="cf-custom" id="rf-whitelist-details">
+        <summary data-k="rfWhitelistTitle"></summary>
+        <label class="rf-row cf-whitelist"><span data-k="rfWhitelistHandles"></span><input type="text" id="rf-whitelistHandles" /></label>
+        <p class="rf-rule-hint" data-k="rfWhitelistHint"></p>
+      </details>
+
       <p class="rf-rule-hint" data-k="rfRuleHint"></p>
 
       <div class="rf-actions">
@@ -165,6 +180,7 @@
   function applyTo(section, settings) {
     for (const k of BOOL_KEYS) section.querySelector('#rf-' + k).checked = !!settings[k];
     for (const k of NUM_KEYS)  section.querySelector('#rf-' + k).value   = settings[k];
+    for (const k of LIST_KEYS) section.querySelector('#rf-' + k).value   = normalizeList(settings[k]).join(', ');
   }
   function readFrom(section, base = DEFAULTS) {
     const out = { ...base, __scopeMigratedV2: true };
@@ -173,6 +189,7 @@
       const v = Number(section.querySelector('#rf-' + k).value);
       out[k] = Number.isFinite(v) && v >= 0 ? v : DEFAULTS[k];
     }
+    for (const k of LIST_KEYS) out[k] = normalizeList(section.querySelector('#rf-' + k).value);
     return out;
   }
 

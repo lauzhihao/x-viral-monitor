@@ -51,7 +51,23 @@
     scopeList: false,
     scopeProfile: false,
     scopeStatus: false,
+    // Handles that bypass the thresholds entirely, in any scope. Stored
+    // lower-cased and without the leading '@'.
+    whitelistHandles: [],
   };
+
+  // Mirrors content-filter's list handling so both features accept the same
+  // "a, b @c" input format from the popup.
+  function stripAt(s) {
+    return String(s || '').replace(/^@+/, '').trim();
+  }
+
+  function normalizeHandles(v) {
+    const list = Array.isArray(v) ? v.map(String)
+      : typeof v === 'string' ? v.split(/[\n,\uFF0C\s]+/)
+      : [];
+    return [...new Set(list.map((h) => stripAt(h).toLowerCase()).filter(Boolean))];
+  }
 
   function updateSettings(patch) {
     if (!patch || typeof patch !== 'object') return;
@@ -66,6 +82,7 @@
       merged.scopeProfile = false;
       merged.scopeStatus = false;
     }
+    merged.whitelistHandles = normalizeHandles(merged.whitelistHandles);
     SETTINGS = merged;
     // Preserve d.scope across re-classify — otherwise per-decision gating
     // in applyHidesNow can't tell which scope a decision belongs to and
@@ -252,11 +269,14 @@
     // so the rate threshold catches them — a tweet hiding its view
     // count is a strong negative signal for a velocity filter.
     const views = parseInt(tweet.views?.count, 10) || 0;
+    const user = tweet.core?.user_results?.result || {};
+    const handle = user.legacy?.screen_name || user.core?.screen_name || '';
     return {
       id: legacy.id_str,
       views,
       createdAt: legacy.created_at,
       isArticle: !!tweet.article?.article_results?.result,
+      handle: String(handle).toLowerCase(),
     };
   }
 
@@ -268,6 +288,11 @@
   }
 
   function classify(raw) {
+    // Checked before the thresholds so a whitelisted author is never hidden,
+    // however slow the post is - posts and replies alike, in every scope.
+    if (raw.handle && SETTINGS.whitelistHandles.includes(raw.handle)) {
+      return { hide: false, isLong: !!raw.isArticle, reason: `keep (whitelist @${raw.handle})` };
+    }
     const mins = minutesSince(raw.createdAt);
     const rate = raw.views / mins;
     const isLong = !!raw.isArticle;
