@@ -328,7 +328,7 @@
   "contentBookmarkMenuNewFolderPlaceholder": {
     "message": "+ 新建文件夹（回车）"
   },
-  "featureHidePromotedTitle": { "message": "🚫 隐藏广告帖" },
+  "featureHidePromotedTitle": { "message": "\ud83d\udeab 隐藏广告帖" },
   "featureHidePromotedDesc": { "message": "移除 X 插进时间线的广告。广告本来就不会拿到流速徽章, 也不会进排行榜。" },
   "flashHidePromotedOn": { "message": "已隐藏广告帖" },
   "flashHidePromotedOff": { "message": "已显示广告帖" },
